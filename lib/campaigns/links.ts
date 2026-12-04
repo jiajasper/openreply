@@ -88,7 +88,7 @@ export async function syncCampaignLinks(
   if (!primaryChanged && !secondaryChanged) return;
 
   const [primary, secondary, ...rest] = await tx.trackedLink.findMany({
-    where: { automationId },
+    where: { automationId, workspaceId },
     orderBy: TRACKED_LINK_ORDER,
     select: { id: true, position: true },
   });

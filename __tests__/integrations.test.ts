@@ -94,10 +94,16 @@ describe("key management", () => {
     expect((await createKey(request({}))).status).toBe(403);
     expect((await revokeKey(new Request("https://example.test/api/integrations/keys?id=key"))).status).toBe(403);
   });
-  it("rejects write scopes and foreign Origins", async () => {
+  it("rejects unknown scopes and foreign Origins", async () => {
     expect((await createKey(request({ name: "Reader", scopes: ["drafts:write"] }))).status).toBe(400);
     expect((await createKey(request({}, { origin: "https://evil.test" }))).status).toBe(403);
     expect(state.keys.create).not.toHaveBeenCalled();
+  });
+  it("creates management keys only when write access is explicitly requested", async () => {
+    const response = await createKey(request({ name: "Manager", scopes: ["campaigns:read", "campaigns:write"] }));
+    expect(response.status).toBe(201);
+    expect(state.keys.create.mock.calls[0][0].data.scopes).toEqual(["campaigns:read", "campaigns:write"]);
+    expect(state.keys.update).not.toHaveBeenCalled();
   });
   it("lists safe workspace metadata and revokes only workspace keys", async () => {
     expect((await listKeys()).status).toBe(200);
@@ -114,10 +120,26 @@ describe("key management", () => {
 describe("read-only MCP and REST", () => {
   it("advertises only scoped read-only tools", async () => {
     expect(listTools({ ...context, scopes: [] })).toEqual([]);
-    expect(listTools(context).map(tool => tool.name)).toEqual(["list_campaigns", "get_campaign", "get_campaign_stats"]);
+    expect(listTools(context).map(tool => tool.name)).toEqual(["list_campaigns", "get_campaign", "get_campaign_stats", "list_instagram_accounts"]);
     expect(listTools(context).every(tool => tool.annotations.readOnlyHint)).toBe(true);
     await expect(callTool(context, "create_draft", {})).rejects.toMatchObject({ status: 404 });
     await expect(callTool({ ...context, scopes: [] }, "get_campaign", { id: "test" })).rejects.toMatchObject({ status: 403 });
+  });
+  it("requires write scope even when a caller bypasses tool discovery", async () => {
+    for (const name of ["create_campaign", "update_campaign", "activate_campaign", "pause_campaign"]) {
+      await expect(callTool(context, name, {})).rejects.toMatchObject({ status: 403 });
+    }
+    const writeTools = listTools({ ...context, scopes: ["campaigns:write"] });
+    expect(writeTools.map(tool => tool.name)).toEqual(["create_campaign", "update_campaign", "activate_campaign", "pause_campaign"]);
+    expect(writeTools.every(tool => tool.annotations.readOnlyHint === false)).toBe(true);
+    expect(writeTools.find(tool => tool.name === "create_campaign")?.annotations.idempotentHint).toBe(false);
+    expect(writeTools.find(tool => tool.name === "activate_campaign")?.annotations.openWorldHint).toBe(true);
+  });
+  it("reports forbidden mutation calls as MCP tool errors", async () => {
+    const response = await mcp(request({ jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "activate_campaign", arguments: { id: "campaign" } } }));
+    const output = await response.json();
+    expect(output.result.isError).toBe(true);
+    expect(output.result.content[0].text).toBe("Missing scope: campaigns:write");
   });
   it("negotiates MCP, handles notifications and rejects unsupported methods", async () => {
     const response = await mcp(request({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "1" } } }));

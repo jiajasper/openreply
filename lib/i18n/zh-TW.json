@@ -468,5 +468,12 @@
   "{name} Campaign Report": "{name} 活動報表",
   "{type} post": "{type} 貼文",
   "”": "」",
-  "← Campaigns": "← 返回活動列表"
+  "← Campaigns": "← 返回活動列表",
+  "Workspace-scoped keys for campaigns and analytics. Only admins and owners can manage keys.": "適用於工作區的活動與分析金鑰。只有管理員和擁有者可以管理金鑰。",
+  "Key access": "金鑰權限",
+  "Read only": "唯讀",
+  "Read and manage campaigns": "讀取及管理活動",
+  "Manage access includes creating, editing, activating, and pausing campaigns. New campaigns start as drafts.": "管理權限包含建立、編輯、啟用及暫停活動。新活動會以草稿狀態建立。",
+  "Create a read/write workspace key for {days} days? Anyone with this key can create, edit, activate, and pause campaigns.": "要建立有效期為 {days} 天的工作區讀寫金鑰嗎？持有此金鑰的人都可以建立、編輯、啟用及暫停活動。",
+  "Use list_instagram_accounts to choose an account. Write keys can create drafts, edit, activate, and pause campaigns.": "使用 list_instagram_accounts 選擇帳號。寫入金鑰可以建立草稿、編輯、啟用及暫停活動。"
 }

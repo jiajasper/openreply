@@ -468,5 +468,12 @@
   "{name} Campaign Report": "Informe de la campaña {name}",
   "{type} post": "Publicación {type}",
   "”": "”",
-  "← Campaigns": "← Campañas"
+  "← Campaigns": "← Campañas",
+  "Workspace-scoped keys for campaigns and analytics. Only admins and owners can manage keys.": "Claves de campañas y estadísticas limitadas al espacio de trabajo. Solo los administradores y propietarios pueden gestionarlas.",
+  "Key access": "Permisos de la clave",
+  "Read only": "Solo lectura",
+  "Read and manage campaigns": "Leer y gestionar campañas",
+  "Manage access includes creating, editing, activating, and pausing campaigns. New campaigns start as drafts.": "El acceso de gestión permite crear, editar, activar y pausar campañas. Las campañas nuevas se crean como borradores.",
+  "Create a read/write workspace key for {days} days? Anyone with this key can create, edit, activate, and pause campaigns.": "¿Crear una clave de lectura y escritura por {days} días? Cualquier persona con esta clave puede crear, editar, activar y pausar campañas.",
+  "Use list_instagram_accounts to choose an account. Write keys can create drafts, edit, activate, and pause campaigns.": "Usa list_instagram_accounts para elegir una cuenta. Las claves de escritura permiten crear borradores, editar, activar y pausar campañas."
 }

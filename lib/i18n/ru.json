@@ -468,5 +468,12 @@
   "{name} Campaign Report": "Отчёт по кампании «{name}»",
   "{type} post": "Пост {type}",
   "”": "»",
-  "← Campaigns": "← Кампании"
+  "← Campaigns": "← Кампании",
+  "Workspace-scoped keys for campaigns and analytics. Only admins and owners can manage keys.": "Ключи для кампаний и аналитики в пределах рабочего пространства. Управлять ключами могут только администраторы и владельцы.",
+  "Key access": "Доступ ключа",
+  "Read only": "Только чтение",
+  "Read and manage campaigns": "Чтение и управление кампаниями",
+  "Manage access includes creating, editing, activating, and pausing campaigns. New campaigns start as drafts.": "Управление позволяет создавать, редактировать, активировать и приостанавливать кампании. Новые кампании создаются как черновики.",
+  "Create a read/write workspace key for {days} days? Anyone with this key can create, edit, activate, and pause campaigns.": "Создать ключ чтения и записи на {days} дней? Любой обладатель ключа сможет создавать, редактировать, активировать и приостанавливать кампании.",
+  "Use list_instagram_accounts to choose an account. Write keys can create drafts, edit, activate, and pause campaigns.": "Выберите аккаунт с помощью list_instagram_accounts. Ключи записи позволяют создавать черновики, редактировать, активировать и приостанавливать кампании."
 }

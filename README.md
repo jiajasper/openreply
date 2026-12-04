@@ -46,7 +46,7 @@ OpenReply is built around Meta's official Instagram private replies. It does not
 - Workspaces and roles. Owner, admin, and member roles with invite links, useful if you run this for clients.
 - Campaign templates. Start from a preset instead of a blank form.
 - English, Traditional Chinese, Brazilian Portuguese, Russian and Spanish interface, with a saved language preference. See [interface languages](docs/localization.md).
-- Read-only API and MCP for campaign settings, destination links and aggregate stats, with workspace-scoped revocable keys (30/60/90 days). See [integrations](docs/integrations.md).
+- API and MCP for campaign settings, destination links and aggregate stats, with workspace-scoped revocable keys (30/60/90 days). Optional MCP write access creates drafts, edits settings, and activates or pauses campaigns. See [integrations](docs/integrations.md).
 - Inbox. Read your Instagram DM conversations and reply from the dashboard, inside Meta's 24-hour messaging window. Conversations are cached, so repeat visits load quickly.
 - DM logs. Every send, skip, and failure is logged with a reason.
 - Self-comment filtering. Your own comments never trigger a reply, since Meta rejects DMing yourself anyway.
@@ -70,6 +70,13 @@ The web app receives the webhook and serves the dashboard. A separate worker pro
 Read [docs/setup.md](docs/setup.md) for the complete walkthrough, including a provider-aware AI assistant prompt. Existing accounts are never automatically migrated. Check [Zernio's feature limits](docs/zernio.md#feature-availability) before choosing.
 
 Moving from ManyChat or another DM tool? Disconnect it from the Instagram account and give OpenReply control of conversations in Meta Business Suite, or button taps in DMs will fail with "not the thread owner". See [Migrating from ManyChat](docs/setup.md#migrating-from-manychat-or-another-dm-tool-give-openreply-control-of-conversations).
+
+### Deployment modes in this fork
+
+This fork retains two production setups: [Render](docs/deploy-render.md) and
+local Mac hosting with PM2 and Cloudflare Tunnel. Render is currently active.
+The [deployment modes guide](docs/deployment-modes.md) lists their configuration
+files and the data and DNS steps for switching between them.
 
 ### Deploy the web app
 

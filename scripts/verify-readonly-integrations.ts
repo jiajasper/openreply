@@ -34,7 +34,7 @@ try {
     trackedLinks: { create: { workspaceId, slug: suffix, destinationUrl: "https://example.test/guide", label: "Guide", position: 0 } } } });
   const serviceKey = await db.serviceKey.create({ data: { workspaceId, name: "HTTP fixture", tokenHash: hashServiceToken(token), scopes: ["campaigns:read"], expiresAt: new Date(Date.now() + 86400000) } });
   assert.equal((await rpc("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "http-test", version: "1" } })).protocolVersion, "2025-11-25");
-  assert.equal((await rpc("tools/list")).tools.length, 3);
+  assert.equal((await rpc("tools/list")).tools.length, 4);
   const detail = JSON.parse((await rpc("tools/call", { name: "get_campaign", arguments: { id: campaign.id } })).content[0].text);
   assert.equal(detail.trackedDestinationUrl, "https://example.test/guide");
   assert.equal(detail.secondaryDestinationUrl, null);
