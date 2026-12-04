@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
         userId: session.user.id,
         role: invitation.role,
       },
-      update: { role: invitation.role },
+      update: {},
     }),
     prisma.workspaceInvitation.update({
       where: { id: invitation.id },

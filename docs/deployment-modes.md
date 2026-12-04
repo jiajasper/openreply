@@ -53,6 +53,7 @@ Cloudflare administration tokens stay outside tracked configuration.
    ```bash
    npm run db:generate
    npm run db:migrate
+   npm run access:bootstrap
    pm2 start ecosystem.config.js
    pm2 save
    ```

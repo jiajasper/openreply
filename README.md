@@ -94,11 +94,14 @@ cp .env.example .env      # then fill in the values, see docs/setup.md
 docker-compose up -d      # starts Postgres and Redis
 npm run db:generate
 npm run db:migrate
+npm run access:bootstrap
 npm run dev               # web app on http://localhost:3000
 npm run worker            # in a second terminal, this sends the DMs
 ```
 
 You need both processes running. `npm run dev` serves the app and receives webhooks, and `npm run worker` sends the messages. If comments come in and no DM ever arrives, check the worker first.
+
+Platform administrators can manage allowed emails and workspace assignments at `/admin`. Set `BOOTSTRAP_ADMIN_EMAIL` before the first bootstrap. See [administration](docs/administration.md).
 
 Full environment variables and the production layout are in [docs/setup.md](docs/setup.md).
 

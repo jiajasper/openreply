@@ -2,6 +2,7 @@ import type { Workspace, WorkspaceRole } from "@/app/generated/prisma/client";
 import { getCurrentUserId } from "@/lib/auth";
 import { prisma } from "@/lib/db/client";
 import { ensureWorkspaceForUser } from "@/lib/workspace";
+import { getActiveWorkspaceMembership } from "@/lib/active-workspace";
 
 export type WorkspaceContext = {
   userId: string;
@@ -35,11 +36,7 @@ export async function getCurrentWorkspaceContext(): Promise<WorkspaceContext | n
   const userId = await getCurrentUserId();
   if (!userId) return null;
 
-  const membership = await prisma.workspaceMember.findFirst({
-    where: { userId },
-    include: { workspace: true },
-    orderBy: { createdAt: "asc" },
-  });
+  const membership = await getActiveWorkspaceMembership(userId);
 
   if (membership) {
     return {
@@ -63,12 +60,13 @@ export async function getCurrentWorkspaceContext(): Promise<WorkspaceContext | n
       },
     },
   });
+  if (!createdMembership) return null;
 
   return {
     userId,
     workspaceId: workspace.id,
     workspace,
-    role: createdMembership?.role ?? "OWNER",
+    role: createdMembership.role,
   };
 }
 

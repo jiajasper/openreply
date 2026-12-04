@@ -12,6 +12,8 @@ import {
   getCurrentWorkspaceContext,
 } from "@/lib/workspace-access";
 
+import { isEmailAllowedToSignIn } from "@/lib/login-access";
+
 const inviteSchema = z.object({
   email: z.string().email(),
   role: z.enum(["ADMIN", "MEMBER"]).default("MEMBER"),
@@ -114,12 +116,23 @@ export async function POST(request: NextRequest) {
   }
 
   const email = normalizeInvitationEmail(parsed.data.email);
-  const existingUser = await prisma.user.findUnique({
-    where: { email },
+  if (!await isEmailAllowedToSignIn(email)) {
+    return NextResponse.json(
+      { success: false, error: "Ask a platform administrator to allow this email first" },
+      { status: 403 }
+    );
+  }
+  const existingUser = await prisma.user.findFirst({
+    where: { email: { equals: email, mode: "insensitive" } },
     select: { id: true },
   });
 
   if (existingUser) {
+    const workspace = await prisma.workspace.findUnique({ where: { id: context.workspaceId }, select: { ownerId: true } });
+    const member = await prisma.workspaceMember.findUnique({ where: { workspaceId_userId: { workspaceId: context.workspaceId, userId: existingUser.id } } });
+    if (workspace?.ownerId === existingUser.id || member?.role === "OWNER") {
+      return NextResponse.json({ success: false, error: "The workspace owner keeps the Owner role" }, { status: 400 });
+    }
     await prisma.workspaceMember.upsert({
       where: {
         workspaceId_userId: {

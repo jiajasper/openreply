@@ -4,7 +4,6 @@ import {
   getMetaGraphApiVersion,
   getMissingInstagramOAuthEnv,
   isDemoHostname,
-  isEmailAllowedToSignIn,
   requireEnv,
 } from "../lib/env";
 
@@ -47,36 +46,6 @@ describe("environment helpers", () => {
       "META_APP_ID",
       "FACEBOOK_APP_SECRET",
     ]);
-  });
-});
-
-describe("sign-in allowlist", () => {
-  it("allows everyone when ALLOWED_EMAILS is unset", () => {
-    expect(isEmailAllowedToSignIn("anyone@example.com")).toBe(true);
-  });
-
-  it("allows everyone when ALLOWED_EMAILS is empty or only separators", () => {
-    vi.stubEnv("ALLOWED_EMAILS", "  , ,  ");
-    expect(isEmailAllowedToSignIn("anyone@example.com")).toBe(true);
-  });
-
-  it("only allows listed addresses once ALLOWED_EMAILS is set", () => {
-    vi.stubEnv("ALLOWED_EMAILS", "owner@example.com,team@example.com");
-    expect(isEmailAllowedToSignIn("owner@example.com")).toBe(true);
-    expect(isEmailAllowedToSignIn("team@example.com")).toBe(true);
-    expect(isEmailAllowedToSignIn("stranger@example.com")).toBe(false);
-  });
-
-  it("ignores case and surrounding whitespace on both sides", () => {
-    vi.stubEnv("ALLOWED_EMAILS", "  Owner@Example.com , team@example.com ");
-    expect(isEmailAllowedToSignIn("OWNER@example.COM")).toBe(true);
-  });
-
-  it("rejects a missing address when the list is set", () => {
-    vi.stubEnv("ALLOWED_EMAILS", "owner@example.com");
-    expect(isEmailAllowedToSignIn(null)).toBe(false);
-    expect(isEmailAllowedToSignIn(undefined)).toBe(false);
-    expect(isEmailAllowedToSignIn("")).toBe(false);
   });
 });
 

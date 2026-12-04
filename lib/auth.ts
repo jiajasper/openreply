@@ -4,7 +4,7 @@ import Resend from "next-auth/providers/resend";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/db/client";
 import { ensureWorkspaceForUser, getPrimaryWorkspace } from "@/lib/workspace";
-import { isEmailAllowedToSignIn } from "@/lib/env";
+import { isEmailAllowedToSignIn } from "@/lib/login-access";
 
 type AdapterPrismaClient = Parameters<typeof PrismaAdapter>[0];
 
@@ -14,6 +14,22 @@ const emailFrom = process.env.EMAIL_FROM ?? "OpenReply <login@example.com>";
 // default, so an existing deployment is unaffected.
 const smtpServer = process.env.EMAIL_SERVER;
 
+const adapter = PrismaAdapter(prisma as unknown as AdapterPrismaClient);
+// Legacy users may have mixed-case emails. Resolve the same account when
+// Auth.js normalizes a magic-link address, rather than creating a duplicate.
+adapter.getUserByEmail = async email => {
+  const users = await prisma.user.findMany({ where: { email: { equals: email.trim(), mode: "insensitive" } }, take: 2 });
+  if (users.length > 1) throw Error("Multiple accounts use this email");
+  return users[0] as Awaited<ReturnType<NonNullable<typeof adapter.getUserByEmail>>> ?? null;
+};
+const getSessionAndUser = adapter.getSessionAndUser!;
+// Enforce current admission for existing sessions as well as new magic links.
+// Disabled emails cannot reuse a session created concurrently with revocation.
+adapter.getSessionAndUser = async sessionToken => {
+  const result = await getSessionAndUser(sessionToken);
+  return result && await isEmailAllowedToSignIn(result.user.email) ? result : null;
+};
+
 /**
  * Provider id the login form has to sign in with. It differs per transport,
  * so it is derived here rather than hardcoded at the call site.
@@ -21,7 +37,7 @@ const smtpServer = process.env.EMAIL_SERVER;
 export const EMAIL_PROVIDER_ID = smtpServer ? "nodemailer" : "resend";
 
 export const authConfig = {
-  adapter: PrismaAdapter(prisma as unknown as AdapterPrismaClient),
+  adapter,
   providers: [
     smtpServer
       ? Nodemailer({ server: smtpServer, from: emailFrom })
@@ -81,5 +97,9 @@ export async function getCurrentWorkspaceId(): Promise<string | null> {
   });
 
   const createdWorkspace = await ensureWorkspaceForUser(userId, user?.email);
-  return createdWorkspace.id;
+  const membership = await prisma.workspaceMember.findUnique({
+    where: { workspaceId_userId: { workspaceId: createdWorkspace.id, userId } },
+    select: { workspaceId: true },
+  });
+  return membership?.workspaceId ?? null;
 }

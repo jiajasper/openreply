@@ -24,7 +24,7 @@ through the Render CLI/API, rather than a managed Blueprint. Check existing
 resources before applying the file to avoid creating duplicate services.
 
 The web service builds with `npm ci --include=dev && npm run build`, runs
-`npx prisma migrate deploy` before deploy, and starts with `npm start`.
+`npx prisma migrate deploy && npm run access:bootstrap` before deploy, and starts with `npm start`.
 The worker builds with `npm ci --include=dev && npm run db:generate` and starts
 with `npm run worker`. `ENV_FILE=/dev/null` lets that command use Render's
 environment without a local `.env` file.
@@ -38,6 +38,11 @@ Render ignores `sync: false` in environment groups, so the Blueprint declares
 secret prompts on each service. Supply the same values to both services.
 For SMTP or Unified Login, additionally copy the corresponding optional
 variables from `.env.example` to both services.
+
+Set `BOOTSTRAP_ADMIN_EMAIL` on the web service before the initial administration
+deploy. The bootstrap imports `ALLOWED_EMAILS` once. Subsequent onboarding and
+workspace assignments happen at `/admin` without a deploy. See
+[administration](administration.md).
 
 ## Deployments and monitoring
 

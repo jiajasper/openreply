@@ -64,6 +64,18 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
+// Database-backed admission and platform permissions, independent of workspace
+// roles. An email can be allowed before its owner first signs in.
+model LoginAccess {
+  email           String   @id
+  enabled         Boolean  @default(true)
+  isPlatformAdmin Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([enabled, isPlatformAdmin])
+}
+
 model Workspace {
   id        String   @id @default(cuid())
   name      String

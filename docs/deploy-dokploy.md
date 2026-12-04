@@ -44,7 +44,7 @@ Unlike Vercel/Railway, Dokploy's Nixpacks builder reads `package.json` scripts a
 **Web app:**
 ```
 NIXPACKS_BUILD_CMD=npx prisma generate && next build
-NIXPACKS_START_CMD=npx prisma migrate deploy && npm start
+NIXPACKS_START_CMD=npx prisma migrate deploy && npm run access:bootstrap && npm start
 ```
 
 **Worker app:**

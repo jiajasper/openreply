@@ -10,6 +10,7 @@ import LanguageSwitcher from "@/components/language-switcher";
 import { useI18n } from "@/lib/i18n/provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import WorkspaceSwitcher, { type WorkspaceOption } from "@/components/workspace-switcher";
 
 const navItems = [
   { label: "Dashboard", href: "/dashboard" },
@@ -26,12 +27,18 @@ interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
   workspaceName: string;
+  activeWorkspaceId: string;
+  workspaces: WorkspaceOption[];
+  isPlatformAdmin: boolean;
 }
 
 export default function Sidebar({
   isOpen,
   onClose,
   workspaceName,
+  activeWorkspaceId,
+  workspaces,
+  isPlatformAdmin,
 }: SidebarProps) {
   const { t } = useI18n();
   const pathname = usePathname();
@@ -88,11 +95,16 @@ export default function Sidebar({
               </Link>
             );
           })}
+          {isPlatformAdmin && <div className="mt-4 border-t border-border pt-4">
+            <Link href="/admin" onClick={onClose} aria-current={pathname === "/admin" ? "page" : undefined} className={`block rounded px-3 py-2.5 text-sm ${pathname === "/admin" ? "bg-surface-hover font-medium text-foreground" : "text-muted hover:bg-surface-hover hover:text-foreground"}`}>
+              {t("Administration")}
+            </Link>
+          </div>}
         </nav>
 
         <div className="px-5 py-4 border-t border-border">
           <div className="mb-4"><LanguageSwitcher /></div>
-          <p className="text-sm text-foreground truncate">{workspaceName}</p>
+          {workspaces.length > 0 ? <WorkspaceSwitcher workspaces={workspaces} activeWorkspaceId={activeWorkspaceId} /> : <p className="truncate text-sm text-foreground">{workspaceName}</p>}
           <p className="text-xs text-muted">{t("Self-hosted")}</p>
         </div>
       </aside>

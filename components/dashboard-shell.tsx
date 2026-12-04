@@ -3,12 +3,16 @@
 import { useState } from "react";
 import Sidebar from "@/components/sidebar";
 import TopBar from "@/components/top-bar";
+import type { WorkspaceOption } from "@/components/workspace-switcher";
 
 interface DashboardShellProps {
   children: React.ReactNode;
   workspaceName: string;
   instagramUsername: string | null;
   instagramAccountCount: number;
+  activeWorkspaceId: string;
+  workspaces: WorkspaceOption[];
+  isPlatformAdmin: boolean;
 }
 
 export default function DashboardShell({
@@ -16,6 +20,9 @@ export default function DashboardShell({
   workspaceName,
   instagramUsername,
   instagramAccountCount,
+  activeWorkspaceId,
+  workspaces,
+  isPlatformAdmin,
 }: DashboardShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -27,6 +34,9 @@ export default function DashboardShell({
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         workspaceName={workspaceName}
+        activeWorkspaceId={activeWorkspaceId}
+        workspaces={workspaces}
+        isPlatformAdmin={isPlatformAdmin}
       />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">

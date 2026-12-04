@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db/client";
 import type { Workspace, WorkspaceRole } from "@/app/generated/prisma/client";
+import { getActiveWorkspaceMembership } from "@/lib/active-workspace";
 
 function normalizeInviteEmail(email: string) {
   return email.trim().toLowerCase();
@@ -35,9 +36,7 @@ export async function acceptPendingInvitationsForUser(
           userId,
           role: invitation.role,
         },
-        update: {
-          role: invitation.role,
-        },
+        update: {},
       }),
       prisma.workspaceInvitation.update({
         where: { id: invitation.id },
@@ -96,6 +95,6 @@ export async function ensureWorkspaceForUser(
 }
 
 export async function getPrimaryWorkspace(userId: string): Promise<Workspace | null> {
-  const membership = await getWorkspaceMembership(userId);
+  const membership = await getActiveWorkspaceMembership(userId);
   return membership?.workspace ?? null;
 }

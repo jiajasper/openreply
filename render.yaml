@@ -17,7 +17,7 @@ services:
     plan: 0.5c-512mb
     autoDeployTrigger: off
     buildCommand: npm ci --include=dev && npm run build
-    preDeployCommand: npx prisma migrate deploy
+    preDeployCommand: npx prisma migrate deploy && npm run access:bootstrap
     startCommand: npm start
     maxShutdownDelaySeconds: 120
     domains:
@@ -47,6 +47,8 @@ services:
       - key: RESEND_API_KEY
         sync: false
       - key: EMAIL_FROM
+        sync: false
+      - key: BOOTSTRAP_ADMIN_EMAIL
         sync: false
       - key: ALLOWED_EMAILS
         sync: false

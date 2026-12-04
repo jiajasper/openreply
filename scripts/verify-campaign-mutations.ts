@@ -38,6 +38,7 @@ async function call(token: string, name: string, args: unknown) {
 
 async function main() {
   try {
+    await db.loginAccess.create({ data: { email: `${suffix}@example.test` } });
     await db.user.create({ data: { id: ownerId, email: `${suffix}@example.test` } });
     const workspace = await db.workspace.create({ data: { name: "MCP write HTTP fixture", ownerId } });
     const other = await db.workspace.create({ data: { name: "Other fixture", ownerId } });
@@ -97,6 +98,7 @@ async function main() {
     console.log("PASS: real HTTP MCP discovery, scope enforcement, draft creation, partial edits, account boundaries, activation, pause, stable links, and campaign analytics. No messages sent.");
   } finally {
     await db.user.deleteMany({ where: { id: ownerId } });
+    await db.loginAccess.deleteMany({ where: { email: `${suffix}@example.test` } });
     await db.$disconnect();
   }
 }

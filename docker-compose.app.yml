@@ -41,7 +41,7 @@ services:
 
   web:
     <<: *app
-    command: ["sh", "-c", "npx prisma migrate deploy && exec npm run start"]
+    command: ["sh", "-c", "npx prisma migrate deploy && npm run access:bootstrap && exec npm run start"]
     ports:
       - "3000:3000"
     healthcheck:

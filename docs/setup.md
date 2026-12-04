@@ -74,7 +74,9 @@ Vercel runs outside Railway's private network, so if you give Vercel an internal
 Run once from your machine, using the public Postgres URL:
 
 ```bash
-DATABASE_URL="postgresql://...proxy.rlwy.net.../railway" npm run db:migrate
+export DATABASE_URL="postgresql://...proxy.rlwy.net.../railway"
+npm run db:migrate
+npm run access:bootstrap
 ```
 
 ### Step 3: Vercel (web app, and your domain)
@@ -105,7 +107,8 @@ Copy `.env.example` to `.env` for local work, or set these in Vercel and Railway
 | `REDIS_URL` | Redis connection string. Must support blocking commands, so an HTTP-only Redis will not work with BullMQ. |
 | `RESEND_API_KEY` | Resend key. Login is email magic links only, so without this nobody can sign in. |
 | `EMAIL_FROM` | A sender on a domain you verified in Resend. The placeholder will not deliver. |
-| `ALLOWED_EMAILS` | Optional. Comma-separated allowlist of addresses that may sign in, case insensitive. Unset, anyone who reaches your public URL can request a magic link and gets their own workspace, which is worth closing on an instance you run for yourself. |
+| `BOOTSTRAP_ADMIN_EMAIL` | Required for the first `npm run access:bootstrap`. Grants the initial platform administrator access. See [administration](administration.md). |
+| `ALLOWED_EMAILS` | Optional initial email list, imported once by `access:bootstrap`. After setup, manage admission at `/admin`; environment changes do not overwrite it. |
 | `EMAIL_SERVER` | Optional. An SMTP URL, for example `smtps://login%40example.com:password@mail.example.com:465`. Set it to send magic links through your own mail server instead of Resend; then `RESEND_API_KEY` is not needed. URL-encode special characters in the user and password (`@` becomes `%40`). Port 465 with `smtps://` is implicit TLS, port 587 with `smtp://` is STARTTLS. |
 
 **Direct Meta only.** Leave these unset if all accounts use Zernio:
@@ -328,6 +331,7 @@ You need Postgres and Redis. The included `docker-compose.yml` starts both:
 docker-compose up -d
 npm run db:generate
 npm run db:migrate
+npm run access:bootstrap
 ```
 
 Or install them natively (macOS):
