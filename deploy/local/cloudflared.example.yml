@@ -1,0 +1,11 @@
+# Local production mode. Copy to ~/.cloudflared/config.yml and set the
+# absolute credentials-file path for the machine running cloudflared.
+# The tunnel UUID and hostname are routing configuration, not credentials.
+# Keep the tunnel's credentials JSON outside the repository.
+tunnel: a08a1814-3391-48b9-881b-964d5d1d6372
+credentials-file: /absolute/path/to/a08a1814-3391-48b9-881b-964d5d1d6372.json
+
+ingress:
+  - hostname: openreply.mixbash.com
+    service: http://localhost:3000
+  - service: http_status:404

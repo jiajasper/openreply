@@ -2,9 +2,15 @@
 // worker (which also drives token refresh and follower snapshots), and the
 // Cloudflare Tunnel that gives Meta a public URL to reach.
 //
+// Local production mode: follow docs/deployment-modes.md to synchronize data
+// and hand over the active worker before switching from Render.
+//
 // Start everything with `pm2 start ecosystem.config.js && pm2 save`.
+//
+// PORTABLE VERSION: CWD is derived from this file's location (__dirname), so
+// it works on any machine/user. Keep this file at the repository root.
 
-const CWD = "/Users/jasperm2/Documents/openreply";
+const CWD = __dirname;
 
 const common = {
   cwd: CWD,

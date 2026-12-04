@@ -46,3 +46,6 @@ next-env.d.ts
 
 # pm2 process logs
 /logs/
+
+# Private database and queue backups made during hosting migrations.
+/.backups/
